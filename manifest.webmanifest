@@ -1,0 +1,9 @@
+{
+  "name": "Bike Ride Safety",
+  "short_name": "Ride Safety",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "description": "Private live GPS group ride tracker"
+}
