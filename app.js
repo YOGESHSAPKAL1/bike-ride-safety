@@ -7,11 +7,14 @@ import { getDatabase, ref, get, set, update, onValue, serverTimestamp, remove } 
   from Firebase Console > Project settings > Your apps > Web app.
 */
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_FIREBASE_WEB_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://PASTE_YOUR_PROJECT-default-rtdb.firebaseio.com",
-  projectId: "PASTE_YOUR_PROJECT",
-  appId: "PASTE_YOUR_FIREBASE_APP_ID"
+  apiKey: "AIzaSyBHKrEeKpc1OXHq1mJ8SGNntcycHmL2-ms",
+  authDomain: "bike-ride-safety.firebaseapp.com",
+  databaseURL: "https://bike-ride-safety-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "bike-ride-safety",
+  storageBucket: "bike-ride-safety.firebasestorage.app",
+  messagingSenderId: "94458871321",
+  appId: "1:94458871321:web:4ad3fe918e047081717488",
+  measurementId: "G-4PN6FTGBDG"
 };
 
 const $ = (id) => document.getElementById(id);
