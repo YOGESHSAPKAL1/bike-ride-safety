@@ -11,10 +11,7 @@ const firebaseConfig = {
   authDomain: "bike-ride-safety.firebaseapp.com",
   databaseURL: "https://bike-ride-safety-default-rtdb.asia-southeast1.firebasedatabase.app/",
   projectId: "bike-ride-safety",
-  storageBucket: "bike-ride-safety.firebasestorage.app",
-  messagingSenderId: "94458871321",
-  appId: "1:94458871321:web:4ad3fe918e047081717488",
-  measurementId: "G-4PN6FTGBDG"
+  appId: "1:94458871321:web:4ad3fe918e047081717488"
 };
 
 const $ = (id) => document.getElementById(id);
