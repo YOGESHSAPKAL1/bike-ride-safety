@@ -51,36 +51,101 @@ function showAlert(message){
 }
 function clearAlert(){ $("alertBox").classList.add("hidden"); $("alertBox").textContent=""; }
 
-async function enterRide(create){
-  const name=$("name").value.trim(), code=cleanCode($("group").value);
-  if(!name || !code){alert("Enter your name and group code.");return;}
-  if(firebaseConfig.apiKey.startsWith("PASTE_")){alert("Firebase setup is not complete. Follow SETUP.md first.");return;}
-  state.name=name;state.code=code;
-  const ageValue=$("age").value.trim();
-  const age=ageValue ? Number(ageValue) : null;
-  if(age!==null && (!Number.isInteger(age) || age<16 || age>99)){alert("Enter a valid age (16–99), or leave it blank.");return;}
-  const profile={name,age,bloodGroup:$("bloodGroup").value||"",bike:$("bike").value.trim()};
-  try{
-    const credential=await signInAnonymously(auth); state.user=credential.user;
-    const rideRef=ref(db,`rides/${code}`);
-    const snap=await get(rideRef);
-    if(create){
-      if(snap.exists()){alert("This group code already exists. Choose another code.");return;}
-      state.leaderUid=state.user.uid;state.isLeader=true;
-      await set(ref(db,`rides/${code}/leaderUid`),state.leaderUid);
-    }else{
-      if(!snap.exists()){alert("Ride code not found. Ask your Leader to create it first.");return;}
-      state.leaderUid=snap.child("leaderUid").val();
-      if(!state.leaderUid){alert("This ride has no Leader yet.");return;}
-      state.isLeader=state.user.uid===state.leaderUid;
+
+async function enterRide(create) {
+  const name = $("name").value.trim();
+  const code = cleanCode($("group").value);
+
+  if (!name || !code) {
+    alert("Enter your name and group code.");
+    return;
+  }
+
+  if (firebaseConfig.apiKey.startsWith("PASTE_")) {
+    alert("Firebase setup is incomplete.");
+    return;
+  }
+
+  const ageValue = $("age").value.trim();
+  const age = ageValue ? Number(ageValue) : null;
+
+  if (age !== null &&
+      (!Number.isInteger(age) || age < 16 || age > 99)) {
+    alert("Enter a valid age (16–99), or leave it blank.");
+    return;
+  }
+
+  const profile = {
+    name,
+    age,
+    bloodGroup: $("bloodGroup").value || "",
+    bike: $("bike").value.trim()
+  };
+
+  try {
+    const credential = await signInAnonymously(auth);
+    state.user = credential.user;
+    state.name = name;
+    state.code = code;
+
+    // Read ONLY leaderUid, not the entire ride.
+    const leaderRef = ref(db, `rides/${code}/leaderUid`);
+    const leaderSnap = await get(leaderRef);
+
+    if (create) {
+      if (leaderSnap.exists()) {
+        alert("This group code already exists. Choose another code.");
+        return;
+      }
+
+      state.leaderUid = state.user.uid;
+      state.isLeader = true;
+
+      await set(leaderRef, state.user.uid);
+
+    } else {
+      if (!leaderSnap.exists()) {
+        alert("Ride code not found. Ask your Leader to create it first.");
+        return;
+      }
+
+      state.leaderUid = leaderSnap.val();
+      state.isLeader = state.user.uid === state.leaderUid;
     }
-    await set(ref(db,`rides/${code}/members/${state.user.uid}`),{...profile,joinedAt:serverTimestamp()});
-    $("setup").classList.add("hidden");$("ridePanel").classList.remove("hidden");
-    $("rideTitle").textContent=`Ride ${code}`;$("roleText").textContent=state.isLeader?"You are the Leader":"Following the Leader";
-    setStatus("Connected");initMap();setTimeout(()=>state.map.invalidateSize(),150);
-    listenToRiders();startGps();
-    if(Notification.permission==="default") await Notification.requestPermission();
-  }catch(err){console.error(err);alert("Could not join. Check internet and Firebase setup: "+err.message);}
+
+    // Register rider as a group member.
+    await set(
+      ref(db, `rides/${code}/members/${state.user.uid}`),
+      {
+        ...profile,
+        joinedAt: serverTimestamp()
+      }
+    );
+
+    $("setup").classList.add("hidden");
+    $("ridePanel").classList.remove("hidden");
+
+    $("rideTitle").textContent = `Ride ${code}`;
+    $("roleText").textContent = state.isLeader
+      ? "You are the Leader"
+      : "Following the Leader";
+
+    setStatus("Connected");
+
+    initMap();
+    setTimeout(() => state.map.invalidateSize(), 150);
+
+    listenToRiders();
+    startGps();
+
+    if (Notification.permission === "default") {
+      await Notification.requestPermission();
+    }
+
+  } catch (err) {
+    console.error("Ride entry error:", err);
+    alert("Could not join: " + err.message);
+  }
 }
 
 function listenToRiders(){
