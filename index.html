@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101820">
+  <meta name="theme-color" content="#0c1218">
   <title>Bike Ride Safety</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
@@ -12,63 +12,61 @@
 <body>
   <header>
     <div class="logo">🏍️</div>
-    <div><h1>Bike Ride Safety</h1><p>Private group ride tracker</p></div>
+    <div class="brand"><h1>Bike Ride Safety</h1><p>Private group ride tracker</p></div>
     <span id="connection" class="pill">Offline / Not joined</span>
     <button id="themeBtn" class="theme-toggle" type="button" aria-label="Switch theme">☀️</button>
   </header>
 
   <main>
-    <section class="panel" id="setup">
+    <section class="panel setup-panel" id="setup">
+      <div class="eyebrow">RIDE TOGETHER · RIDE SAFER</div>
       <h2>Join your ride</h2>
       <label>Your name<input id="name" maxlength="30" placeholder="e.g. Rahul" autocomplete="name"></label>
       <label>Ride group code<input id="group" maxlength="20" placeholder="e.g. SUNDAYRIDE" autocapitalize="characters"></label>
       <div class="profile-grid">
         <label>Age <span class="optional">(optional)</span><input id="age" type="number" inputmode="numeric" min="16" max="99" placeholder="e.g. 25"></label>
         <label>Blood group <span class="optional">(optional)</span>
-          <select id="bloodGroup">
-            <option value="">Prefer not to say</option>
-            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
-          </select>
+          <select id="bloodGroup"><option value="">Prefer not to say</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
         </label>
       </div>
       <label>Bike / Vehicle <span class="optional">(optional)</span><input id="bike" maxlength="40" placeholder="e.g. Royal Enfield Classic 350"></label>
-      <p class="privacy-note">Only share details you are comfortable sharing. Blood group and age are optional; avoid entering sensitive medical information.</p>
-      <div class="actions">
-        <button id="createBtn">Create ride (Leader)</button>
-        <button id="joinBtn" class="secondary">Join ride</button>
-      </div>
+      <p class="privacy-note">Only share details you are comfortable sharing. Age and blood group are optional.</p>
+      <div class="actions"><button id="createBtn">Create ride <span>↗</span></button><button id="joinBtn" class="secondary">Join ride</button></div>
       <p class="hint">The Leader creates a unique code and shares it privately with the group.</p>
+      <p id="restoreHint" class="restore-hint hidden">Checking your previous ride session…</p>
     </section>
 
     <section class="panel hidden" id="ridePanel">
       <div class="ride-heading">
-        <div><h2 id="rideTitle">Your ride</h2><p id="roleText"></p></div>
-        <div class="heading-actions">
-          <button id="shareBtn" class="secondary small">Share code</button>
-          <button id="leaveBtn" class="secondary small">Leave</button>
-        </div>
+        <div><div class="eyebrow">LIVE GROUP SESSION</div><h2 id="rideTitle">Your ride</h2><p id="roleText"></p></div>
+        <div class="heading-actions"><button id="shareBtn" class="secondary small">↗ Share</button><button id="leaveBtn" class="secondary small">Leave</button></div>
       </div>
       <div id="alertBox" class="alert hidden" role="status"></div>
       <div class="stats">
-        <div><span id="riderCount">0</span><small>Riders</small></div>
+        <div><span id="riderCount">0</span><small>Riders online</small></div>
         <div><span id="leaderDistance">—</span><small>From Leader</small></div>
-        <div><span id="gpsState">Waiting</span><small>GPS status</small></div>
+        <div><span id="gpsState">Waiting</span><small>GPS accuracy</small></div>
       </div>
+      <div class="map-heading"><div><h3>Live map</h3><p>Tap a rider below to locate them</p></div><span class="live-dot">LIVE</span></div>
       <div id="map" aria-label="Live rider map"></div>
-      <h3>Riders in this group</h3>
+      <div class="section-heading"><div><h3>Riders</h3><p id="riderSubtext">Live group positions</p></div><span class="count-chip" id="riderCountChip">0</span></div>
       <ul id="riderList" class="rider-list"></ul>
-      <button id="sosBtn" class="sos">SOS – Notify the group</button>
-      <p class="hint">Keep this page open during the ride. Location sharing uses your phone's GPS and mobile data.</p>
+      <button id="chatToggle" class="chat-launch"><span class="chat-launch-icon">✉</span><span><strong>Group chat</strong><small>Message your ride group</small></span><span id="unreadCount" class="unread hidden">0</span><span class="chat-arrow">↗</span></button>
+      <button id="sosBtn" class="sos">SOS <span>Notify the group</span></button>
+      <p class="hint">Keep this page open during the ride. Mobile browsers may pause GPS in the background or when the screen is locked.</p>
     </section>
 
-    <section class="panel note">
-      <strong>Safety note</strong>
-      <p>This is an early test version. GPS can drift, and mobile browsers may pause location updates when the screen is locked or the app is in the background. Do not rely on it as an emergency service.</p>
-    </section>
+    <section class="panel note"><strong>Safety note</strong><p>This is an early test version, not an emergency service. GPS can drift and location updates may be delayed by device settings, network coverage or browser background limits.</p></section>
   </main>
-  <footer>Private beta • Share your ride code only with trusted friends <span class="watermark">Developed by Yog</span></footer>
 
+  <section id="chatPanel" class="chat-panel hidden" aria-label="Group chat">
+    <div class="chat-header"><div><strong>Ride chat</strong><small id="chatGroupLabel">Group messages</small></div><button id="chatClose" class="icon-button" aria-label="Close chat">×</button></div>
+    <div id="chatMessages" class="chat-messages"><div class="chat-empty">Messages from your ride group will appear here.</div></div>
+    <form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="500" placeholder="Message your group…" autocomplete="off" aria-label="Chat message"><button id="chatSend" type="submit" aria-label="Send message">➤</button></form>
+    <p class="chat-footnote">Only members of this ride can read the group chat.</p>
+  </section>
+
+  <footer>Private beta · Share your ride code only with trusted friends <span class="watermark">Developed by Yog</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
