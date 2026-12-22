@@ -4,26 +4,34 @@
       "$rideId": {
         "leaderUid": {
           ".read": "auth != null",
-          ".write": "auth != null && !data.exists() && newData.isString() && newData.val() === auth.uid"
+          ".write": "auth != null && !data.exists() && newData.val() == auth.uid",
+          ".validate": "newData.isString()"
         },
         "members": {
           "$uid": {
-            ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid && root.child('rides').child($rideId).child('leaderUid').exists()",
-            ".validate": "newData.hasChildren(['name', 'joinedAt']) && newData.child('name').isString()"
+            ".read": "auth != null && auth.uid == $uid",
+            ".write": "auth != null && auth.uid == $uid && root.child('rides').child($rideId).child('leaderUid').exists()",
+            ".validate": "newData.hasChildren(['name', 'joinedAt']) && newData.child('name').isString() && newData.child('joinedAt').isNumber()"
           }
         },
         "locations": {
           ".read": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
-            ".validate": "newData.hasChildren(['name', 'lat', 'lng', 'updatedAt']) && newData.child('name').isString() && newData.child('lat').isNumber() && newData.child('lng').isNumber() && newData.child('lat').val() >= -90 && newData.child('lat').val() <= 90 && newData.child('lng').val() >= -180 && newData.child('lng').val() <= 180"
+            ".write": "auth != null && auth.uid == $uid && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['name', 'lat', 'lng', 'updatedAt']) && newData.child('name').isString() && newData.child('lat').isNumber() && newData.child('lng').isNumber()"
           }
         },
         "sos": {
           ".read": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && root.child('rides').child($rideId).child('members').child(auth.uid).exists()"
+            ".write": "auth != null && auth.uid == $uid && root.child('rides').child($rideId).child('members').child(auth.uid).exists()"
+          }
+        },
+        "chat": {
+          ".read": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
+          "$messageId": {
+            ".write": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists() && newData.child('senderUid').val() == auth.uid",
+            ".validate": "newData.hasChildren(['senderUid', 'senderName', 'text', 'createdAt']) && newData.child('senderUid').isString() && newData.child('senderName').isString() && newData.child('text').isString() && newData.child('text').val().length <= 500 && newData.child('createdAt').isNumber()"
           }
         }
       }
